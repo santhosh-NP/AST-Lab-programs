@@ -1,0 +1,154 @@
+SQLInjectionTest.java:
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import io.github.bonigarcia.wdm.WebDriverManager;
+
+import java.time.Duration;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class SQLInjectionTest {
+
+    private WebDriver driver;
+    private WebDriverWait wait;
+
+    @BeforeEach
+    public void setup() {
+        // Use WebDriverManager to manage driver binaries automatically
+        WebDriverManager.chromedriver().setup();
+
+        // Create driver and wait
+        driver = new ChromeDriver();
+        driver.manage().window().maximize();
+        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+    }
+
+    @AfterEach
+    public void teardown() {
+        if (driver != null) {
+            driver.quit();
+        }
+    }
+
+    @Test
+    public void normalLoginThenSqlInjectionAttempt() {
+        // Open page
+        driver.get("https://the-internet.herokuapp.com/login");
+
+        // Normal login attempt
+        WebElement userField = wait.until(ExpectedConditions.elementToBeClickable(By.id("username")));
+        WebElement passField = driver.findElement(By.id("password"));
+        WebElement loginBtn = driver.findElement(By.cssSelector("button[type='submit']"));
+
+        userField.sendKeys("tomsmith");
+        passField.sendKeys("SuperSecretPassword!");
+        loginBtn.click();
+
+        // Wait for the secure area success message
+        boolean loggedIn = wait.until(ExpectedConditions.urlContains("/secure"));
+        assertTrue(loggedIn, "Expected to be navigated to /secure after valid credentials");
+        System.out.println("✅ Normal login attempt done.");
+
+        // Navigate back to login page
+        driver.navigate().to("https://the-internet.herokuapp.com/login");
+        wait.until(ExpectedConditions.elementToBeClickable(By.id("username")));
+
+        // SQL injection attempt (payloads)
+        String sqli = "' OR '1'='1";
+        driver.findElement(By.id("username")).sendKeys(sqli);
+        driver.findElement(By.id("password")).sendKeys(sqli);
+        driver.findElement(By.cssSelector("button[type='submit']")).click();
+
+        // Wait a bit for response and inspect page for error text
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.tagName("body")));
+        String pageSource = driver.getPageSource();
+
+        // The actual site shows an error message: "Your username is invalid!"
+        if (pageSource.contains("Your username is invalid")) {
+            System.out.println("✅ Site is protected from basic SQL Injection payloads.");
+        } else {
+            System.out.println("⚠ Site may be vulnerable (or response is different). Inspect manually.");
+        }
+
+        // Make a simple assertion to keep test deterministic (optional)
+        assertTrue(pageSource.contains("Your username is invalid") || pageSource.contains("invalid"),
+                   "Expected an 'invalid' message in the page source after bad login attempt.");
+    }
+}
+
+
+Pom.xml
+
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.example</groupId>
+  <artifactId>selenium-sqli-test</artifactId>
+  <version>1.0-SNAPSHOT</version>
+  <properties>
+    <maven.compiler.source>17</maven.compiler.source>
+    <maven.compiler.target>17</maven.compiler.target>
+    <junit.jupiter.version>5.10.0</junit.jupiter.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-java</artifactId>
+      <version>4.15.0</version>
+    </dependency>
+
+    <dependency>
+      <groupId>io.github.bonigarcia</groupId>
+      <artifactId>webdrivermanager</artifactId>
+      <version>5.4.1</version>
+    </dependency>
+
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-api</artifactId>
+      <version>${junit.jupiter.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-engine</artifactId>
+      <version>${junit.jupiter.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.11.0</version>
+        <configuration>
+          <source>${maven.compiler.source}</source>
+          <target>${maven.compiler.target}</target>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.0.0</version>
+        <configuration>
+          <useModulePath>false</useModulePath>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
+

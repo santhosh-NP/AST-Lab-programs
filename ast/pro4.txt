@@ -1,0 +1,97 @@
+Cookies.java
+
+package webdrivermanager;
+
+import org.openqa.selenium.Cookie;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import io.github.bonigarcia.wdm.WebDriverManager;
+
+public class Cookies {
+
+    public static void main(String[] args) {
+        // Automatically setup ChromeDriver
+        WebDriverManager.chromedriver().setup();
+        WebDriver driver = new ChromeDriver();
+
+        try {
+            // Navigate to Amazon India
+            driver.get("https://www.amazon.in");
+
+            // 1. Add a cookie
+            Cookie myCookie = new Cookie.Builder("myCookie", "12345")
+                    .domain("amazon.in")
+                    .path("/")
+                    .build();
+            driver.manage().addCookie(myCookie);
+            System.out.println("Cookie added: " + myCookie);
+
+            // 2. Retrieve all cookies
+            System.out.println("\nAll cookies:");
+            driver.manage().getCookies().forEach(System.out::println);
+
+            // 3. Retrieve specific cookie by name
+            Cookie retrieved = driver.manage().getCookieNamed("myCookie");
+            System.out.println("\nRetrieved cookie named 'myCookie': " + retrieved);
+
+            // 4. Delete cookie by name
+            driver.manage().deleteCookieNamed("myCookie");
+            System.out.println("\nDeleted cookie named 'myCookie'");
+
+            // 5. Verify deletion
+            System.out.println("\nCookies after deletion:");
+            driver.manage().getCookies().forEach(System.out::println);
+
+            // 6. Delete all cookies
+            driver.manage().deleteAllCookies();
+            System.out.println("\nDeleted all cookies");
+
+            // Verify all cookies deleted
+            System.out.println("Cookies after deleting all:");
+            System.out.println(driver.manage().getCookies());
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            driver.quit();
+        }
+    }
+}
+
+
+Pom.xml
+
+<project xmlns="http://maven.apache.org/POM/4.0.0" 
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- Your project details -->
+  <groupId>com.example</groupId>
+  <artifactId>selenium-cookies-demo</artifactId>
+  <version>1.0-SNAPSHOT</version>
+  <packaging>jar</packaging>
+
+  <name>selenium-cookies-demo</name>
+  <url>http://maven.apache.org</url>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
+  <dependencies>
+    <!-- Selenium Java -->
+    <dependency>
+        <groupId>org.seleniumhq.selenium</groupId>
+        <artifactId>selenium-java</artifactId>
+        <version>4.22.0</version>
+    </dependency>
+
+    <!-- WebDriverManager -->
+    <dependency>
+        <groupId>io.github.bonigarcia</groupId>
+        <artifactId>webdrivermanager</artifactId>
+        <version>5.9.2</version>
+    </dependency>
+  </dependencies>
+</project>

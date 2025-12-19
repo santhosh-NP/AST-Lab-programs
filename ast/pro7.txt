@@ -1,0 +1,91 @@
+BackendApitest.java:
+
+package features;
+
+import com.intuit.karate.junit5.Karate;
+
+class BackendApiTest {
+
+    @Karate.Test
+    Karate testBackendApi() {
+        return Karate.run("classpath:features/backend_api.feature");
+    }
+}
+
+Backend_api.feature:
+
+Feature: Backend API Testing
+
+  Background:
+    * url 'https://jsonplaceholder.typicode.com'
+
+  Scenario: Validate GET response for a user
+    Given path 'users', 1
+    When method get
+    Then status 200
+    And match response.id == 1
+    And match response.name == 'Leanne Graham'
+    And match response.username == 'Bret'
+    And match response.email contains '@'
+
+  Scenario: Create a new user and validate response
+    Given path 'users'
+    And request
+      """
+      {
+        "name": "John Doe",
+        "username": "johndoe",
+        "email": "johndoe@example.com"
+      }
+      """
+    When method post
+    Then status 201
+    And match response.name == 'John Doe'
+    And match response.username == 'johndoe'
+    And match response.email == 'johndoe@example.com'
+
+Pom.xml
+
+<project xmlns="http://maven.apache.org/POM/4.0.0" 
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
+                             http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.example</groupId>
+  <artifactId>karate-backend-test</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+
+  <properties>
+    <maven.compiler.source>1.8</maven.compiler.source>
+    <maven.compiler.target>1.8</maven.compiler.target>
+  </properties>
+
+  <dependencies>
+    <!-- Karate JUnit5 -->
+    <dependency>
+      <groupId>com.intuit.karate</groupId>
+      <artifactId>karate-junit5</artifactId>
+      <version>1.2.0</version>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- JUnit 5 -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-engine</artifactId>
+      <version>5.7.2</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.0.0-M5</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>

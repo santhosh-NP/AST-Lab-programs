@@ -1,0 +1,79 @@
+Gmail.java
+
+import io.github.bonigarcia.wdm.WebDriverManager; 
+import org.openqa.selenium.*; 
+import org.openqa.selenium.chrome.ChromeDriver; 
+import org.openqa.selenium.support.ui.ExpectedConditions; 
+import org.openqa.selenium.support.ui.WebDriverWait; 
+import java.time.Duration; 
+public class Gmail { 
+    public static void main(String[] args) { 
+        WebDriverManager.chromedriver().setup(); 
+        WebDriver driver = new ChromeDriver(); 
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(12)); 
+        try { 
+            driver.manage().window().maximize(); 
+            driver.get("https://accounts.google.com/signin/v2/identifier?service=mail"); 
+            String title = driver.getTitle(); 
+            if (title != null && title.toLowerCase().contains("sign in")) { 
+                System.out.println("PASS: Page title contains 'Sign in' | Actual: " + title); 
+            } else { 
+                System.out.println("FAIL: Page title does not contain 'Sign in' | Actual: " + title); 
+            } 
+            WebElement emailBox = wait.until( 
+                    ExpectedConditions.visibilityOfElementLocated(By.id("identifierId")) 
+            ); 
+            if (emailBox.isDisplayed() && emailBox.isEnabled()) { 
+                System.out.println("PASS: Email input box is present and enabled"); 
+            } else { 
+                System.out.println("FAIL: Email input box is not present or not enabled"); 
+            } 
+            WebElement nextButton = wait.until( 
+                    ExpectedConditions.elementToBeClickable(By.id("identifierNext")) 
+            ); 
+            if (nextButton.isDisplayed() && nextButton.isEnabled()) { 
+                System.out.println("PASS: Next button is present and enabled"); 
+            } else { 
+                System.out.println("FAIL: Next button is not present or not enabled"); 
+            } 
+        } catch (TimeoutException te) { 
+            System.out.println("FAIL: Element not found within time: " + te.getMessage()); 
+        } catch (Exception e) { 
+            System.out.println("ERROR during test execution: " + e.getMessage()); 
+            e.printStackTrace(); 
+        } finally { 
+            driver.quit(); 
+        } 
+    }} 
+
+
+POM.xml
+
+<project xmlns="http://maven.apache.org/POM/4.0.0" 
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
+https://maven.apache.org/xsd/maven-4.0.0.xsd"> 
+  <modelVersion>4.0.0</modelVersion> 
+  <groupId>com.example</groupId> 
+  <artifactId>selenium-gmail-check</artifactId> 
+  <version>1.0-SNAPSHOT</version> 
+  <dependencies> 
+    <dependency> 
+      <groupId>org.seleniumhq.selenium</groupId> 
+      <artifactId>selenium-java</artifactId> 
+      <version>4.22.0</version> 
+    </dependency> 
+    <dependency> 
+      <groupId>io.github.bonigarcia</groupId> 
+      <artifactId>webdrivermanager</artifactId> 
+      <version>5.9.2</version> 
+    </dependency> 
+    <!-- optional: show simple logs instead of SLF4J warnings --> 
+    <dependency> 
+      <groupId>org.slf4j</groupId> 
+      <artifactId>slf4j-simple</artifactId> 
+      <version>2.0.16</version> 
+      <scope>test</scope> 
+    </dependency> 
+  </dependencies> 
+</project>

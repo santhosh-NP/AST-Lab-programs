@@ -1,0 +1,67 @@
+Suite.java
+
+
+import org.openqa.selenium.WebDriver; 
+import org.openqa.selenium.chrome.ChromeDriver; 
+import java.util.LinkedHashMap; 
+import java.util.Map; 
+public class Suite { 
+    public static void main(String[] args) { 
+        WebDriver driver = new ChromeDriver(); 
+        Map<String, String> tests = new LinkedHashMap<>(); 
+        tests.put("https://www.amazon.in/", "Amazon"); 
+        tests.put("https://www.selenium.dev/", "Selenium"); 
+        tests.put("https://www.google.com/", "Google"); 
+        int pass = 0, fail = 0; 
+        try { 
+            for (Map.Entry<String, String> test : tests.entrySet()) { 
+                driver.get(test.getKey()); 
+                sleep(800); 
+                String title = driver.getTitle(); 
+                if (title != null && title.contains(test.getValue())) { 
+                    System.out.println("PASS: " + test.getKey()); 
+                    pass++; 
+                } else { 
+                    System.out.println("FAIL: " + test.getKey()); 
+                    System.out.println("  Expected: " + test.getValue()); 
+                    System.out.println("  Actual  : " + title); 
+                    fail++; 
+                } 
+            } 
+        } finally { 
+            driver.quit(); 
+            System.out.println("\n=== SUMMARY ==="); 
+            System.out.println("PASSED: " + pass); 
+            System.out.println("FAILED: " + fail); 
+        }} 
+    private static void sleep(long ms) { 
+        try { Thread.sleep(ms); } catch (InterruptedException ignored) {} 
+    } 
+} 
+
+
+
+POM.XML
+
+
+<projectxmlns="http://maven.apache.org/POM/4.0.0" 
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
+http://maven.apache.org/xsd/maven-4.0.0.xsd"> 
+  <modelVersion>4.0.0</modelVersion> 
+  <groupId>com.example</groupId> 
+  <artifactId>selenium-title-suite</artifactId> 
+  <version>0.0.1-SNAPSHOT</version> 
+  <properties> 
+    <maven.compiler.source>17</maven.compiler.source> 
+    <maven.compiler.target>17</maven.compiler.target> 
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding> 
+  </properties> 
+  <dependencies> 
+    <dependency> 
+      <groupId>org.seleniumhq.selenium</groupId> 
+      <artifactId>selenium-java</artifactId> 
+      <version>4.22.0</version> 
+    </dependency> 
+  </dependencies> 
+</project>

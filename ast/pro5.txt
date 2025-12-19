@@ -1,0 +1,76 @@
+ApiTestRunner.java:
+
+import com.intuit.karate.junit5.Karate;
+
+class ApiTestRunner {
+
+    @Karate.Test
+    Karate testApi() {
+        return Karate.run("classpath: api");
+    }
+}
+
+get-post.features:
+
+Feature: Basic API Test Scenarios
+
+  Background:
+    * url 'https://jsonplaceholder.typicode.com'
+
+  Scenario: Validate GET request
+    Given path 'posts/1'
+    When method get
+    Then status 200
+    And match response.id == 1
+
+  Scenario: Validate POST request
+    Given path 'posts'
+    And request { title: 'Karate Test', body: 'Testing POST', userId: 10 }
+    When method post
+    Then status 201
+    And match response.title == 'Karate Test'
+
+Pom.xml
+
+<project xmlns="http://maven.apache.org/POM/4.0.0" 
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.example</groupId>
+    <artifactId>karate-api-tests</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <dependencies>
+        <!-- Karate Core -->
+        <dependency>
+            <groupId>com.intuit.karate</groupId>
+            <artifactId>karate-core</artifactId>
+            <version>1.3.1</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Karate JUnit 5 -->
+        <dependency>
+            <groupId>com.intuit.karate</groupId>
+            <artifactId>karate-junit5</artifactId>
+            <version>1.3.1</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.1.2</version>
+                <configuration>
+                    <includes>
+                        <include>**/*Test.java</include>
+                        <include>**/*Tests.java</include>
+                    </includes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
